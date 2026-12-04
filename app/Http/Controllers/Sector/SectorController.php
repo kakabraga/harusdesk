@@ -24,8 +24,7 @@ class SectorController extends Controller
     {
         $this->authorize('viewAny', Sector::class);
 
-        return ApiResponse::success(SectorResource::collection($action->execute()), 'List');
-
+        return ApiResponse::success(SectorResource::collection($action->execute($request->toDTO())), 'List');
     }
 
     /**

@@ -18,7 +18,7 @@ trait BelongsToEnterprise
             }
 
             $query->where(
-                'enterprise_id',
+                $query->qualifyColumn('enterprise_id'),
                 auth()->user()->enterprise_id
             );
         });

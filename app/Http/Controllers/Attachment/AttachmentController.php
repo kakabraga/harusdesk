@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AttachmentController extends Controller
 {
     /**
-     * List all attachments with filters (SuperAdmin only).
+     * List all attachments with filters (SuperAdmin and Enterprise Admin).
      */
     public function index(ListAttachmentRequest $request, ListAttachmentAction $action): JsonResponse
     {
@@ -81,7 +81,9 @@ class AttachmentController extends Controller
     {
         $this->authorize('delete', $attachment);
 
-        $action->execute($attachment);
+        if (! $action->execute($attachment)) {
+            return ApiResponse::error('The requested file was not found on storage.', 404);
+        }
 
         return response()->noContent();
     }

@@ -12,7 +12,7 @@ class TicketPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->active;
+        return (bool) $user->active;
     }
 
     /**
@@ -44,7 +44,7 @@ class TicketPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return (bool) $user->active;
     }
 
     /**
@@ -88,7 +88,7 @@ class TicketPolicy
      */
     public function restore(User $user, Ticket $ticket): bool
     {
-        return $user->enterprise_id === $ticket->enterprise_id || $user->isSuperAdmin();
+        return $user->isSuperAdmin() || ($user->enterprise_id === $ticket->enterprise_id && $user->isAdmin());
     }
 
     /**
@@ -96,6 +96,6 @@ class TicketPolicy
      */
     public function forceDelete(User $user, Ticket $ticket): bool
     {
-        return $user->enterprise_id === $ticket->enterprise_id || $user->isSuperAdmin();
+        return $user->isSuperAdmin() || ($user->enterprise_id === $ticket->enterprise_id && $user->isAdmin());
     }
 }

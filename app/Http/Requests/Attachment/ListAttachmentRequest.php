@@ -4,6 +4,7 @@ namespace App\Http\Requests\Attachment;
 
 use App\DTOs\Attachment\ListAttachmentDTO;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ListAttachmentRequest extends FormRequest
 {
@@ -14,15 +15,17 @@ class ListAttachmentRequest extends FormRequest
 
     public function rules(): array
     {
+        $enterpriseId = $this->user()?->isSuperAdmin() ? $this->input('enterprise_id') : null;
+
         return [
             'enterprise_id' => [
                 'nullable',
                 'integer',
                 $this->user()?->isSuperAdmin() ? 'exists:enterprises,id' : 'prohibited',
             ],
-            'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
-            'ticket_id' => ['nullable', 'integer', 'exists:tickets,id'],
-            'interaction_id' => ['nullable', 'integer', 'exists:interactions,id'],
+            'sector_id' => ['nullable', 'integer', Rule::existsForTenant('sectors', 'id', $enterpriseId)],
+            'ticket_id' => ['nullable', 'integer', Rule::existsForTenant('tickets', 'id', $enterpriseId)],
+            'interaction_id' => ['nullable', 'integer', Rule::existsForTenant('interactions', 'id', $enterpriseId)],
             'original_name' => ['nullable', 'string', 'max:255'],
             'mime_type' => ['nullable', 'string', 'max:100'],
             'min_size_kb' => ['nullable', 'integer', 'min:0'],
@@ -49,8 +52,8 @@ class ListAttachmentRequest extends FormRequest
     {
         return new ListAttachmentDTO(
             enterpriseId: auth()->user()?->isSuperAdmin()
-            ? ($this->has('enterprise_id') ? (int) $this->enterprise_id : null)
-            : (int) auth()->user()?->enterprise_id,
+                ? ($this->has('enterprise_id') ? (int) $this->enterprise_id : null)
+                : (int) auth()->user()?->enterprise_id,
             sectorId: $this->has('sector_id') ? (int) $this->sector_id : null,
             ticketId: $this->has('ticket_id') ? (int) $this->ticket_id : null,
             interactionId: $this->has('interaction_id') ? (int) $this->interaction_id : null,

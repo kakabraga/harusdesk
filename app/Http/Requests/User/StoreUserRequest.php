@@ -4,6 +4,7 @@ namespace App\Http\Requests\User;
 
 use App\DTOs\User\CreateUserDTO;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
@@ -16,6 +17,7 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         $isSuperAdmin = auth()->user()?->isSuperAdmin();
+        $enterpriseId = $isSuperAdmin ? (int) $this->input('enterprise_id') : null;
 
         return [
             'enterprise_id' => [
@@ -47,7 +49,7 @@ class StoreUserRequest extends FormRequest
             ],
 
             'sector_ids' => ['nullable', 'array'],
-            'sector_ids.*' => ['integer', 'exists:sectors,id'],
+            'sector_ids.*' => ['integer', Rule::existsForTenant('sectors', 'id', $enterpriseId)],
         ];
     }
 

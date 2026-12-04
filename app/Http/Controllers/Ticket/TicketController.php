@@ -31,6 +31,8 @@ class TicketController extends Controller
      */
     public function store(StoreTicketRequest $request, CreateTicketAction $action)
     {
+        $this->authorize('create', Ticket::class);
+
         return ApiResponse::success(new TicketResource($action->execute($request->toDTO())));
     }
 

@@ -5,8 +5,8 @@ namespace App\DTOs\Sector;
 class SectorFilterDTO
 {
     public function __construct(
-        public ?string $name,
-        public ?int $active,
-        public int $perPage = 10
+        public readonly ?string $name = null,
+        public readonly ?bool $active = null,
+        public readonly int $perPage = 15,
     ) {}
 }

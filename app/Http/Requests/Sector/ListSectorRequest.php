@@ -33,9 +33,9 @@ class ListSectorRequest extends FormRequest
     public function toDTO(): SectorFilterDTO
     {
         return new SectorFilterDTO(
-            name: $this->name,
-            active: $this->active,
-            perPage: $this->perPage,
+            name: $this->filled('name') ? (string) $this->input('name') : null,
+            active: $this->has('active') && $this->input('active') !== null ? $this->boolean('active') : null,
+            perPage: (int) $this->input('per_page', 15),
         );
     }
 }

@@ -3,11 +3,15 @@
 namespace App\Providers;
 
 use App\Models\Attachment;
+use App\Models\Plan;
 use App\Models\Sector;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Policies\Attachment\AttachmentPolicy;
+use App\Policies\Plan\PlanPolicy;
 use App\Policies\Sector\SectorPolicy;
 use App\Policies\Ticket\TicketPolicy;
+use App\Policies\UserPolicy;
 use App\Repositories\Eloquent\Attachment\AttachmentRepository;
 use App\Repositories\Eloquent\Attachment\AttachmentRepositoryInterface;
 use App\Repositories\Eloquent\Auth\AuthRepository;
@@ -34,20 +38,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-
-        // $this->app->bind(
-        //     PlanRepositoryInterface::class,
-        //     PlanRepository::class
-        // );
-
         $this->app->bind(
             EnterpriseRepositoryInterface::class,
             EntrepriseRepository::class
-        );
-
-        $this->app->bind(
-            UserRepositoryInterface::class,
-            UserRepository::class
         );
 
         $this->app->bind(
@@ -88,6 +81,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::serializeUsing(fn ($date) => $date->format('Y-m-d H:i:s'));
 
+        Gate::policy(Plan::class, PlanPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Sector::class, SectorPolicy::class);
         Gate::policy(Ticket::class, TicketPolicy::class);
         Gate::policy(Attachment::class, AttachmentPolicy::class);

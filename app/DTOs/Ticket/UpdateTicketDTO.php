@@ -10,18 +10,24 @@ class UpdateTicketDTO
         public readonly ?string $description = null,
         public readonly ?string $priority = null,
         public readonly ?string $status = null,
-        public readonly ?int $attendantId = null
+        public readonly ?int $attendantId = null,
+        public readonly bool $hasAttendantId = false,
     ) {}
 
     public function toArray(): array
     {
-        return array_filter([
+        $data = array_filter([
             'sector_id' => $this->sectorId,
             'title' => $this->title,
             'description' => $this->description,
             'priority' => $this->priority,
             'status' => $this->status,
-            'attendant_id' => $this->attendantId,
         ], fn ($value) => ! is_null($value));
+
+        if ($this->hasAttendantId) {
+            $data['attendant_id'] = $this->attendantId;
+        }
+
+        return $data;
     }
 }

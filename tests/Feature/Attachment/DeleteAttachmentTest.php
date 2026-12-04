@@ -200,4 +200,27 @@ class DeleteAttachmentTest extends TestCase
             'has_attachments' => true,
         ]);
     }
+
+    public function test_returns_404_when_file_to_delete_is_missing_from_storage(): void
+    {
+        Storage::fake('local');
+
+        $enterprise = $this->createEnterprise();
+        $admin = $this->createUser(['role' => 'admin'], $enterprise);
+        $ticket = $this->createTicket(['has_attachments' => true], $enterprise);
+
+        $attachment = $this->createAttachment([
+            'path' => 'attachments/inexistente.pdf',
+        ], $ticket);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->deleteJson("/api/attachments/{$attachment->id}");
+
+        $response->assertNotFound();
+
+        $this->assertNotSoftDeleted('attachments', [
+            'id' => $attachment->id,
+        ]);
+    }
 }

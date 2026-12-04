@@ -74,7 +74,7 @@ class TicketRepository implements TicketRepositoryInterface
         $query->when($dto->status, fn (Builder $q, string $status) => $q->where('status', $status))
             ->when($dto->priority, fn (Builder $q, string $priority) => $q->where('priority', $priority))
             ->when($dto->sectorId, fn (Builder $q, int $sectorId) => $q->where('sector_id', $sectorId))
-            ->when($dto->hasAttachments, fn (Builder $q, string $hasAttachments) => $q->where('has_attachments', $hasAttachments));
+            ->when(! is_null($dto->hasAttachments), fn (Builder $q) => $q->where('has_attachments', $dto->hasAttachments));
     }
 
     public function update(Ticket $ticket, UpdateTicketDTO $dto): Ticket

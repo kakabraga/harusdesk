@@ -12,7 +12,7 @@ class SectorPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return (bool) $user->active;
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Resources\User\CreateUserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -46,7 +47,7 @@ class UserController extends Controller
 
         $request->validate([
             'sector_ids' => ['nullable', 'array'],
-            'sector_ids.*' => ['integer', 'exists:sectors,id'],
+            'sector_ids.*' => ['integer', Rule::existsForTenant('sectors', 'id', $user->enterprise_id)],
         ]);
 
         $user->sectors()->sync($request->input('sector_ids', []));

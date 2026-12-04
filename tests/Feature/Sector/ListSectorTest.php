@@ -76,4 +76,28 @@ class ListSectorTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data', []);
     }
+
+    public function test_user_can_filter_sectors_by_name_and_active_and_paginate(): void
+    {
+        $enterprise = $this->createEnterprise();
+        $admin = $this->createUser(['role' => 'admin'], $enterprise);
+
+        $this->createSector(['name' => 'Suporte N1', 'active' => true], $enterprise);
+        $this->createSector(['name' => 'Suporte N2', 'active' => true], $enterprise);
+        $this->createSector(['name' => 'Suporte Legado', 'active' => false], $enterprise);
+        $this->createSector(['name' => 'Financeiro', 'active' => true], $enterprise);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/sectors?name=Suporte&active=1&per_page=1');
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(1, 'data');
+
+        $allActiveSupport = $this->getJson('/api/sectors?name=Suporte&active=1');
+
+        $allActiveSupport->assertOk()
+            ->assertJsonCount(2, 'data');
+    }
 }

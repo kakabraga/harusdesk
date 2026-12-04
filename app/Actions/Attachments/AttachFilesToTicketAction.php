@@ -2,6 +2,7 @@
 
 namespace App\Actions\Attachments;
 
+use App\Actions\File\DeleteFileAction;
 use App\Actions\File\UploadFileAction;
 use App\DTOs\Attachment\CreateAttachmentDTO;
 use App\Models\Attachment;
@@ -10,14 +11,18 @@ use App\Repositories\Eloquent\Attachment\AttachmentRepositoryInterface;
 use App\Repositories\Eloquent\Ticket\TicketRepositoryInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class AttachFilesToTicketAction
 {
     public function __construct(
         private AttachmentRepositoryInterface $attachmentRepository,
         private TicketRepositoryInterface $ticketRepository,
-        private UploadFileAction $uploadFileAction
-    ) {}
+        private UploadFileAction $uploadFileAction,
+        private ?DeleteFileAction $deleteFileAction = null
+    ) {
+        $this->deleteFileAction ??= new DeleteFileAction;
+    }
 
     /**
      * @param  UploadedFile[]  $files
@@ -30,22 +35,33 @@ class AttachFilesToTicketAction
         }
 
         $directory = "attachments/enterprise_{$ticket->enterprise_id}/ticket_{$ticket->id}";
+        $uploadedPaths = [];
 
-        $dtos = $this->buildAttachmentDTOs($files, $directory, $ticket->id);
+        try {
+            $dtos = $this->buildAttachmentDTOs($files, $directory, $ticket->id, $uploadedPaths);
 
-        return $this->storeAttachments($dtos, $ticket);
+            return $this->storeAttachments($dtos, $ticket);
+        } catch (Throwable $exception) {
+            foreach ($uploadedPaths as $path) {
+                $this->deleteFileAction->execute($path);
+            }
+
+            throw $exception;
+        }
     }
 
     /**
      * @param  UploadedFile[]  $files
+     * @param  string[]  $uploadedPaths
      * @return CreateAttachmentDTO[]
      */
-    private function buildAttachmentDTOs(array $files, string $directory, int $ticketId): array
+    private function buildAttachmentDTOs(array $files, string $directory, int $ticketId, array &$uploadedPaths): array
     {
         $dtos = [];
 
         foreach ($files as $file) {
             $uploadedFile = $this->uploadFileAction->execute($file, $directory);
+            $uploadedPaths[] = $uploadedFile->path;
 
             $dtos[] = new CreateAttachmentDTO(
                 ticketId: $ticketId,

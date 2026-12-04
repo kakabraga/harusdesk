@@ -20,6 +20,7 @@ class ListTicketRequest extends FormRequest
         return [
             'status' => ['nullable', 'string', 'in:open,in_progress,concluded,cancelled,reopened'],
             'priority' => ['nullable', 'string', 'in:low,medium,high'],
+            'has_attachments' => ['nullable', 'boolean'],
             'sector_id' => ['nullable', 'integer', Rule::existsForTenant('sectors', 'id', $enterpriseId)],
             'enterprise_id' => [
                 'nullable',
@@ -35,6 +36,7 @@ class ListTicketRequest extends FormRequest
         return [
             'status.in' => 'Status must be one of: open, in_progress, concluded, cancelled, reopened.',
             'priority.in' => 'Priority must be one of: low, medium, high.',
+            'has_attachments.boolean' => 'has_attachments must be true or false.',
             'sector_id.exists' => 'The selected sector does not exist.',
             'enterprise_id.prohibited' => 'You are not allowed to filter by enterprise_id.',
             'per_page.min' => 'per_page must be at least 1.',
@@ -47,11 +49,13 @@ class ListTicketRequest extends FormRequest
         return new ListTicketDTO(
             status: $this->has('status') ? (string) $this->status : null,
             priority: $this->has('priority') ? (string) $this->priority : null,
+            hasAttachments: $this->has('has_attachments') && $this->input('has_attachments') !== null
+                ? $this->boolean('has_attachments')
+                : null,
             sectorId: $this->has('sector_id') ? (int) $this->sector_id : null,
-            hasAttachments: $this->has('has_attachments') ? (string) $this->has_attachments : null,
             enterpriseId: auth()->user()?->isSuperAdmin()
-            ? ($this->has('enterprise_id') ? (int) $this->enterprise_id : null)
-            : (int) auth()->user()?->enterprise_id,
+                ? ($this->has('enterprise_id') ? (int) $this->enterprise_id : null)
+                : (int) auth()->user()?->enterprise_id,
             perPage: (int) $this->input('per_page', 15),
         );
     }

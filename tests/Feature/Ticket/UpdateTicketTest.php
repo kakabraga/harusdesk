@@ -109,6 +109,29 @@ class UpdateTicketTest extends TestCase
         ]);
     }
 
+    public function test_enterprise_admin_can_unassign_attendant_by_sending_null(): void
+    {
+        $enterprise = $this->createEnterprise();
+        $admin = $this->createUser(['role' => 'admin'], $enterprise);
+        $attendant = $this->createUser(['role' => 'attendant'], $enterprise);
+        $ticket = $this->createTicket(['attendant_id' => $attendant->id], $enterprise);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->patchJson("/api/tickets/{$ticket->id}", [
+            'attendant_id' => null,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.attendant_id', null);
+
+        $this->assertDatabaseHas('tickets', [
+            'id' => $ticket->id,
+            'attendant_id' => null,
+        ]);
+    }
+
     public function test_cannot_assign_requester_user_as_attendant(): void
     {
         $enterprise = $this->createEnterprise();

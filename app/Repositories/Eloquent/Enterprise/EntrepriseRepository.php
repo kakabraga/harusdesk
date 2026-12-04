@@ -9,13 +9,11 @@ class EntrepriseRepository implements EnterpriseRepositoryInterface
 {
     public function create(EnterpriseDTO $dto): Enterprise
     {
-
         return Enterprise::create([
             'name' => $dto->name,
             'cnpj' => $dto->cnpj,
             'email' => $dto->email,
-            'plan_id' => 1,
+            'plan_id' => $dto->planId,
         ]);
-
     }
 }

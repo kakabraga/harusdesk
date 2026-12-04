@@ -3,7 +3,10 @@
 namespace App\Repositories\Eloquent\Sector;
 
 use App\DTOs\Sector\CreateSectorDTO;
+use App\DTOs\Sector\SectorFilterDTO;
 use App\Models\Sector;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class SectorRepository implements SectorRepositoryInterface
@@ -33,6 +36,15 @@ class SectorRepository implements SectorRepositoryInterface
     public function listAll(): Collection
     {
         return Sector::all();
+    }
+
+    public function list(SectorFilterDTO $dto): LengthAwarePaginator
+    {
+        $query = Sector::query()
+            ->when($dto->name, fn (Builder $q, string $name) => $q->where('name', 'like', "%{$name}%"))
+            ->when(! is_null($dto->active), fn (Builder $q) => $q->where('active', $dto->active));
+
+        return $query->latest()->paginate($dto->perPage);
     }
 
     public function findByIdAndEnterpriseId(int $sectorId, int $enterpriseId): ?Sector

@@ -19,7 +19,6 @@ class AttachmentResource extends JsonResource
             'ticket_id' => $this->ticket_id,
             'interaction_id' => $this->interaction_id,
             'original_name' => $this->original_name,
-            'path' => $this->path,
             'mime_type' => $this->mime_type,
             'size_kb' => $this->size_kb,
             'created_at' => $this->created_at,

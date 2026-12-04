@@ -47,7 +47,8 @@ class UpdateTicketRequest extends FormRequest
             description: $this->has('description') ? (string) $this->description : null,
             priority: $this->has('priority') ? (string) $this->priority : null,
             status: $this->has('status') ? (string) $this->status : null,
-            attendantId: $this->has('attendant_id') ? ($this->attendant_id ? (int) $this->attendant_id : null) : null,
+            attendantId: $this->exists('attendant_id') ? ($this->attendant_id ? (int) $this->attendant_id : null) : null,
+            hasAttendantId: $this->exists('attendant_id'),
         );
     }
 }

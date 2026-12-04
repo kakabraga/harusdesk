@@ -19,17 +19,17 @@ class PlanController extends Controller
 
     public function store(StorePlanRequest $request, CreatePlanAction $action)
     {
+        $this->authorize('create', Plan::class);
 
-        return ApiResponse::success(new CreatePlanResource($action->execute($request->toDTO())), 'Plan registered successfully.');
-
+        return ApiResponse::success(new CreatePlanResource($action->execute($request->toDTO())), 'Plan registered successfully.', 201);
     }
 
     public function destroy(Plan $plan, DestroyPlanAction $action)
     {
+        $this->authorize('delete', $plan);
 
         $action->execute($plan);
 
         return response()->noContent();
-
     }
 }

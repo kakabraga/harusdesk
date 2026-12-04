@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ticket;
 
+use App\Models\Attachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -256,7 +257,9 @@ class CreateTicketTest extends TestCase
             ->assertJsonPath('data.has_attachments', true)
             ->assertJsonCount(2, 'data.attachments')
             ->assertJsonPath('data.attachments.0.original_name', 'documento.pdf')
-            ->assertJsonPath('data.attachments.1.original_name', 'print_erro.png');
+            ->assertJsonPath('data.attachments.1.original_name', 'print_erro.png')
+            ->assertJsonMissingPath('data.attachments.0.path')
+            ->assertJsonMissingPath('data.attachments.1.path');
 
         $ticketId = $response->json('data.id');
 
@@ -278,11 +281,11 @@ class CreateTicketTest extends TestCase
             'mime_type' => 'image/png',
         ]);
 
-        $pdfAttachment = $response->json('data.attachments.0');
-        $imgAttachment = $response->json('data.attachments.1');
+        $pdfAttachment = Attachment::findOrFail($response->json('data.attachments.0.id'));
+        $imgAttachment = Attachment::findOrFail($response->json('data.attachments.1.id'));
 
-        Storage::disk('local')->assertExists($pdfAttachment['path']);
-        Storage::disk('local')->assertExists($imgAttachment['path']);
+        Storage::disk('local')->assertExists($pdfAttachment->path);
+        Storage::disk('local')->assertExists($imgAttachment->path);
     }
 
     public function test_user_can_create_ticket_without_attachments(): void

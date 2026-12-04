@@ -5,7 +5,7 @@ namespace App\Repositories\Eloquent\Attachment;
 use App\DTOs\Attachment\CreateAttachmentDTO;
 use App\DTOs\Attachment\ListAttachmentDTO;
 use App\Models\Attachment;
-use App\Models\user;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface AttachmentRepositoryInterface
@@ -18,7 +18,7 @@ interface AttachmentRepositoryInterface
 
     public function listAllByInteractionId(int $interactionId): array;
 
-    public function listAll(ListAttachmentDTO $dto, user $user): LengthAwarePaginator;
+    public function listAll(ListAttachmentDTO $dto, User $user): LengthAwarePaginator;
 
     public function updateAttachmentPath(Attachment $attachment, string $newPath): bool;
 
